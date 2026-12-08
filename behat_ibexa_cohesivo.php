@@ -7,10 +7,18 @@
 declare(strict_types=1);
 
 use Behat\Config\Config;
+use Behat\Config\Extension;
 use Behat\Config\Filter\TagFilter;
+use Behat\Config\Formatter\PrettyFormatter;
+use Behat\Config\GherkinOptions;
 use Behat\Config\Profile;
 use Behat\Config\Suite;
+use Behat\Config\TesterOptions;
+use Behat\Gherkin\GherkinCompatibilityMode;
 use Behat\MinkExtension\Context\MinkContext;
+use Behat\MinkExtension\ServiceContainer\MinkExtension;
+use Facebook\WebDriver\Remote\WebDriverBrowserType;
+use FriendsOfBehat\SymfonyExtension\ServiceContainer\SymfonyExtension;
 use Ibexa\ActivityLog\Behat\Context\ActivityLogContext;
 use Ibexa\AdminUi\Behat\BrowserContext\AdminUpdateContext;
 use Ibexa\AdminUi\Behat\BrowserContext\BookmarkContext;
@@ -43,6 +51,7 @@ use Ibexa\Behat\Browser\Context\AuthenticationContext;
 use Ibexa\Behat\Browser\Context\DebuggingContext;
 use Ibexa\Behat\Core\Context\ConfigurationContext;
 use Ibexa\Behat\Core\Context\FileContext;
+use Ibexa\Bundle\Behat\IbexaExtension;
 use Ibexa\ConnectorAi\Behat\Context\AIActionsContext;
 use Ibexa\ConnectorOpenAi\Behat\Context\AIAssistantContext;
 use Ibexa\ConnectorOpenAi\Behat\Context\OpenAIContext;
@@ -75,7 +84,17 @@ use Ibexa\Workflow\Behat\Context\WorkflowAdminContext;
 use Ibexa\Workflow\Behat\Context\WorkflowContext;
 
 return (new Config())
-    ->import('behat_ibexa_headless.php')
+    ->import('vendor/ibexa/behat/behat_suites.php')
+    ->import('vendor/ibexa/admin-ui/behat_suites.php')
+    ->import('vendor/ibexa/content-forms/behat_suites.php')
+    ->import('vendor/ibexa/http-cache/behat_suites.php')
+    ->import('vendor/ibexa/core/src/bundle/Core/behat_suites.php')
+    ->import('vendor/ibexa/user/behat_suites.php')
+    ->import('vendor/ibexa/product-catalog/behat_suites.php')
+    ->import('vendor/ibexa/scheduler/behat_suites_headless.php')
+    ->import('vendor/ibexa/taxonomy/behat_suites_headless.php')
+    ->import('vendor/ibexa/version-comparison/behat_suites.php')
+    ->import('vendor/ibexa/workflow/behat_suites_headless.php')
     ->import('vendor/ibexa/corporate-account/behat_suites.php')
     ->import('vendor/ibexa/dashboard/behat_suites.php')
     ->import('vendor/ibexa/fieldtype-page/behat_suites.php')
@@ -87,6 +106,53 @@ return (new Config())
     ->import('vendor/ibexa/taxonomy/behat_suites_experience.php')
     ->import('vendor/ibexa/workflow/behat_suites_experience.php')
     ->import('vendor/ibexa/activity-log/behat_suites.php')
+    ->withProfile((new Profile('default', [
+        'suites' => null,
+    ]))
+        ->withFormatter(new PrettyFormatter())
+        ->withGherkinOptions((new GherkinOptions(['cache' => false]))
+            ->withCompatibilityMode(GherkinCompatibilityMode::GHERKIN_32))
+        ->withTesterOptions((new TesterOptions())
+            ->withErrorReporting(E_ALL & ~E_DEPRECATED))
+        ->withExtension(new Extension(MinkExtension::class, [
+            'files_path' => '%paths.base%/vendor/ibexa/behat/src/lib/Behat/TestFiles/',
+            'base_url' => '%env(string:WEB_HOST)%',
+            'browserkit_http' => null,
+            'javascript_session' => 'selenium',
+            'sessions' => [
+                'selenium' => [
+                    'webdriver_classic' => [
+                        'browser' => WebDriverBrowserType::CHROME,
+                        'wd_host' => '%env(string:SELENIUM_HOST)%',
+                        'capabilities' => [
+                            'goog:chromeOptions' => [
+                                'args' => [
+                                    '--no-sandbox',
+                                    '--disable-features=site-per-process',
+                                    '--disable-renderer-backgrounding',
+                                    '--disable-background-timer-throttling',
+                                    '--disable-backgrounding-occluded-windows',
+                                    // CI serves the site over plain HTTP, which is not a secure context.
+                                    // Treat the CI origins as trustworthy so secure-only browser APIs
+                                    // (e.g. crypto.randomUUID) behave as in production over HTTPS.
+                                    '--unsafely-treat-insecure-origin-as-secure=http://web,http://varnish',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]))
+        ->withExtension(new Extension(SymfonyExtension::class, [
+            'bootstrap' => 'tests/bootstrap.php',
+        ]))
+        ->withExtension(new Extension(IbexaExtension::class, [
+            'mink' => [
+                'default_javascript_session' => '%env(string:MINK_DEFAULT_SESSION)%',
+                'width' => 1440,
+                'height' => 1080,
+            ],
+        ])))
     ->withProfile((new Profile('regression'))
         ->withSuite((new Suite('setup-cohesivo'))
             ->withContexts(
