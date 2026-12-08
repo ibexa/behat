@@ -82,7 +82,7 @@ use Ibexa\Workflow\Behat\Context\WorkflowAdminContext;
 use Ibexa\Workflow\Behat\Context\WorkflowContext;
 
 return (new Config())
-    ->import('behat_ibexa_cohesivo.php')
+    ->import('vendor/ibexa/behat/behat_ibexa_cohesivo.php')
     ->import('vendor/ibexa/payment/behat_suites.php')
     ->import('vendor/ibexa/shipping/behat_suites.php')
     ->import('vendor/ibexa/storefront/behat_suites.php')
