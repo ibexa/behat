@@ -12,7 +12,7 @@
         "behat/mink": "^1.13",
         "behat/mink-browserkit-driver": "^2.0",
         "fakerphp/faker": "^1.17",
-        "friends-of-behat/mink-extension": "3.0.0-ALPHA.1",
+        "friends-of-behat/mink-extension": "^3.0",
         "friends-of-behat/symfony-extension": "^2.7",
         "guzzlehttp/psr7": "^2.7",
         "ibexa/core": "~6.0.x-dev",
